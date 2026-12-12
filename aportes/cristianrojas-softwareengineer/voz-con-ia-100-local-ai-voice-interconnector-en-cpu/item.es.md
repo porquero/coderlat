@@ -40,8 +40,8 @@ La herramienta se distribuye como un único binario por plataforma y reúne seis
 | Clonación de voz | `voice clone` | Qwen3-TTS 0.6B |
 | Transcripción (voz a texto) | `speech transcribe` | Parakeet TDT 0.6B v3 |
 | Traducción de texto | `translate` | opus-mt |
-| Doblaje voz a voz | `speech dub` | Combinación de los anteriores [VERIFICAR: confirmar qué motores encadena el doblaje] |
-| Limpieza de ruido en audio y video | `speech denoise` | DPDFNet [VERIFICAR: confirmar que denoise usa DPDFNet] |
+| Doblaje voz a voz | `speech dub` | Parakeet, opus-mt y Qwen3-TTS en cadena |
+| Limpieza de ruido en audio y video | `speech denoise` | DPDFNet |
  
 Además incluye:
  
@@ -86,8 +86,15 @@ curl -fsSL https://github.com/CristianRojas-SoftwareEngineer/AI-Voice-InterConne
  
 Otras opciones:
  
-- **Homebrew (macOS):** disponible como tap y cask. Esta vía instala el programa sin los modelos, así que después debes ejecutar `setup`. [VERIFICAR: nombre exacto del tap y del cask]
+- **Homebrew (macOS):** instala el programa sin los modelos, así que después debes ejecutar `setup`.
+ 
+  ```bash
+  brew tap CristianRojas-SoftwareEngineer/ai-voice-interconnector
+  brew install --cask ai-voice-interconnector
+  ```
+ 
 - **Instalación manual:** desde los archivos de cada release, verificando el checksum antes de ejecutar `self install`.
+ 
 Para completar y revisar la instalación:
  
 ```bash
@@ -97,7 +104,14 @@ ai-voice-interconnector doctor
  
 `setup` descarga los modelos y `doctor` comprueba que todo esté listo.
  
-Los binarios no están firmados, por lo que en el primer arranque SmartScreen (Windows) o Gatekeeper (macOS) pueden bloquear la ejecución. [VERIFICAR: pasos recomendados para autorizar la ejecución en cada sistema]
+Los binarios no están firmados. Si descargaste el archivo con el navegador o lo instalaste con Homebrew, SmartScreen (Windows) o Gatekeeper (macOS) pueden bloquear el primer arranque. Las instalaciones desde la terminal evitan este bloqueo, y Linux no lo tiene. Para autorizarlo:
+ 
+- **Windows:** en el aviso «Windows protegió tu PC», elige **Más información** y luego **Ejecutar de todas formas**.
+- **macOS:** haz clic derecho sobre el binario, elige **Abrir** y confirma, o quita la cuarentena desde la terminal:
+ 
+  ```bash
+  xattr -d com.apple.quarantine ai-voice-interconnector
+  ```
  
 ## Uso básico
  
@@ -139,13 +153,23 @@ Limpiar el ruido de un video:
 ai-voice-interconnector speech denoise entrevista.mp4
 ```
  
-Para iniciar el daemon: [VERIFICAR: comando para iniciar y detener el daemon]
+Para dejar el motor cargado en segundo plano, usa el daemon:
+ 
+```bash
+ai-voice-interconnector daemon start
+ai-voice-interconnector daemon status
+ai-voice-interconnector daemon stop
+```
+ 
+`daemon start` comprueba que los modelos estén descargados antes de arrancar.
  
 La referencia completa de comandos está en `USAGE.md` y en la carpeta `docs/CLI/` del repositorio.
  
 ## Integración con otros lenguajes
  
-Agrega `--json` a cualquier comando para recibir la respuesta en formato estructurado. Así puedes invocar el CLI como subproceso desde Python, Node.js u otro lenguaje y procesar el resultado en tu propio flujo. El README incluye un ejemplo en Python. [VERIFICAR: estructura del JSON de salida de cada comando]
+Agrega `--json` a cualquier comando para recibir la respuesta en formato estructurado. Así puedes invocar el CLI como subproceso desde Python, Node.js u otro lenguaje y procesar el resultado en tu propio flujo. El README incluye un ejemplo en Python.
+ 
+La salida estándar entrega un único objeto JSON con un `schema_version` y claves estables. Los comandos con etapas suman `context`, `total_ms`, `stages` y `warnings`, y los errores incluyen `error` y `reason`. El esquema de cada comando está en la sección «Referencia de esquemas `--json`» de `USAGE.md`.
  
 ## Licencias
  
@@ -160,6 +184,6 @@ Agrega `--json` a cualquier comando para recibir la respuesta en formato estruct
 ## Mi experiencia
  
 Mi nombre es Cristián Rojas Arredondo, soy "Licenciado en Ingeniería Informática", especializado en "Ingeniería, Arquitectura y Desarrollo de Software".
-
+ 
 En el siguiente documento presentaré mi perfil profesional, abarcando mi formación académica, desarrollo profesional, especialización actual y mis objetivos a mediano y largo plazo. Adicionalmente, presentaré mis proyectos personales más relevantes sobre investigación, análisis, diseño y desarrollo de software.
  
